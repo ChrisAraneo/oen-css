@@ -159,6 +159,30 @@ Over the metal go, in order:
 2. six broad radial lobes in that color, lighter and darker by fixed offsets,
    drifting on a 10 second loop, at `OEN_BUTTON_GRADIENT_OPACITY`.
 
+Neither paints the button's own color. Both start from
+`toButtonGradientBasePalette`, which lifts the button's lightness
+`OEN_BUTTON_GRADIENT_LIGHTNESS_LIFT` of the way to white — an eighth of
+whatever distance is left — and the tint stops and the lobe offsets are
+applied to that lifted shade rather than to the flat color. The layer
+therefore reads lighter than the fallback underneath it, in every color and
+in both schemes.
+
+The lift is a share of the distance to white and not a flat number of
+lightness points, for the reason [the pressed
+layer](#the-pressed-layer)'s shifts are: a flat `+12` is most of the way to
+white on a button that is already light and barely visible on a dark one,
+while an eighth of what is left moves every button by the same amount of what
+it has. A white button has nothing left to lift and is unchanged.
+
+How far it can go is bounded by the label. Lifting the layer raises the
+surface under a dark label and under a white one alike, so the colors whose
+label Bulma inverts to white lose what the others gain. Measured against the
+mean of the painted canvas in the light scheme, `link` reads 5.46:1 with no
+lift, 4.63:1 at an eighth and 3.92:1 at a quarter, and a button label is 14px
+at weight 500 — normal text, which WCAG AA puts at 4.5:1. An eighth is the
+most the layer can lift with every theme color still clearing that, and it
+raises the floor of the whole set from `info`'s 4.46:1 to `link`'s 4.63:1.
+
 Both are partly transparent, which is what lets the metal read through them.
 Raising either alpha buries the metal; lowering both leaves a button that is
 mostly metal and barely its own color. The lobes are what used to be the
@@ -289,9 +313,9 @@ button compute to `rgba(0, 0, 0, 0)`, so they stay see-through, which is the
 whole point of an outlined button.
 
 The lobes take the button's own hue, so a danger button washes in reds and a
-primary one in greens. `OEN_BUTTON_GRADIENT_SATURATION_BOOST` makes them
-`75%` more saturated than the button itself, as a multiple and not as an
-addition: a white or grey button has no hue to boost, and adding a flat `75%`
+primary one in greens, and the lightness they take is the lifted one above.
+`OEN_BUTTON_GRADIENT_SATURATION_BOOST` makes them `75%` more saturated than
+the button itself, as a multiple and not as an addition: a white or grey button has no hue to boost, and adding a flat `75%`
 to a saturation of `0` would wash it in whatever hue `0` happens to be, which
 is red.
 
@@ -530,7 +554,8 @@ what this runtime does with the liquid metal layer, and why there is one
 functions that compute something take plain data and have specs beside them:
 `canHoldButtonCanvas`, `toButtonCanvasSize`, `isButtonCanvasSized`,
 `toButtonRgb`, `toButtonHue`, `toButtonPalette`, `formatButtonGradientColor`,
-`toButtonGradientLayerPalette`, `toButtonGradientTintPalette`,
+`toButtonGradientBasePalette`, `toButtonGradientLayerPalette`,
+`toButtonGradientTintPalette`,
 `toButtonGradientPhase`, `toButtonGradientOffsetPhase`,
 `toButtonGradientDrift`, `toButtonCanvasGroups`, `toButtonMetalUniforms`,
 `toButtonMetalFrame`, `toButtonMetalOffsetFrame`, `toButtonPressLine`,
@@ -566,6 +591,7 @@ npm run build && npm run verify
 | `OEN_BUTTON_METAL_SPREAD`               | how far apart two buttons' metal looks         |
 | `OEN_BUTTON_GRADIENT_TINT_ALPHA`        | how much of the metal the color gradient hides |
 | `OEN_BUTTON_GRADIENT_OPACITY`           | how much of it the lobes hide                  |
+| `OEN_BUTTON_GRADIENT_LIGHTNESS_LIFT`    | how far the whole layer lifts toward white     |
 | `OEN_BUTTON_GRADIENT_STOPS`             | the two ends of the vertical gradient          |
 | `OEN_BUTTON_GRADIENT_SHIFT`             | how far each end travels from the button       |
 | `OEN_BUTTON_GRADIENT_LAYERS`            | the six lobes: offset, radii, position, fade   |

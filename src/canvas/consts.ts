@@ -63,6 +63,8 @@ export const OEN_BUTTON_GRADIENT_SHIFT = 14;
 
 export const OEN_BUTTON_GRADIENT_SATURATION_BOOST = 75;
 
+export const OEN_BUTTON_GRADIENT_LIGHTNESS_LIFT: number = 0.125;
+
 export const OEN_BUTTON_GRADIENT_TINT_ALPHA: number = 0.58;
 
 export const OEN_BUTTON_GRADIENT_OPACITY: number = 0.5;
