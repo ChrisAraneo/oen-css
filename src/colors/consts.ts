@@ -3,53 +3,56 @@ import { toRgbHex } from './to-rgb-hex.ts';
 import type { ThemeColor } from './types/theme-color.ts';
 import type { ThemeHslColor } from './types/theme-hsl-color.ts';
 
+const SATURATION = 100;
+const LIGHTNESS = 50;
+
 const OEN_THEME_HSL_COLORS: readonly ThemeHslColor[] = Object.freeze([
   {
     name: 'primary',
     hsl: {
-      hueInDegrees: 159.8,
-      saturationInPercent: 78,
-      lightnessInPercent: 53.7,
+      hueInDegrees: 160,
+      saturationInPercent: SATURATION,
+      lightnessInPercent: LIGHTNESS,
     },
   },
   {
     name: 'link',
     hsl: {
-      hueInDegrees: 321.6,
-      saturationInPercent: 72.3,
-      lightnessInPercent: 63.1,
+      hueInDegrees: 320,
+      saturationInPercent: SATURATION,
+      lightnessInPercent: LIGHTNESS,
     },
   },
   {
     name: 'info',
     hsl: {
-      hueInDegrees: 190.9,
-      saturationInPercent: 75.7,
-      lightnessInPercent: 53.1,
+      hueInDegrees: 190,
+      saturationInPercent: SATURATION,
+      lightnessInPercent: LIGHTNESS,
     },
   },
   {
     name: 'success',
     hsl: {
       hueInDegrees: 120,
-      saturationInPercent: 78,
-      lightnessInPercent: 53.7,
+      saturationInPercent: SATURATION,
+      lightnessInPercent: LIGHTNESS,
     },
   },
   {
     name: 'warning',
     hsl: {
-      hueInDegrees: 17,
-      saturationInPercent: 78,
-      lightnessInPercent: 53.7,
+      hueInDegrees: 20,
+      saturationInPercent: SATURATION,
+      lightnessInPercent: LIGHTNESS,
     },
   },
   {
     name: 'danger',
     hsl: {
       hueInDegrees: 0,
-      saturationInPercent: 70.1,
-      lightnessInPercent: 62,
+      saturationInPercent: SATURATION,
+      lightnessInPercent: LIGHTNESS,
     },
   },
 ]);
