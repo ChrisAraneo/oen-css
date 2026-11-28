@@ -48,7 +48,7 @@ Every theme value lives in exactly one place, as TypeScript:
 
 | To change           | Edit                       | Then read                        |
 | ------------------- | -------------------------- | -------------------------------- |
-| A theme color       | `src/colors/consts.ts`     | [COLORS.md](./COLORS.md)         |
+| A theme color (HSL) | `src/colors/consts.ts`     | [COLORS.md](./COLORS.md)         |
 | The font stack      | `src/fonts/consts.ts`      | [FONTS.md](./FONTS.md)           |
 | A type size         | `src/typography/consts.ts` | [TYPOGRAPHY.md](./TYPOGRAPHY.md) |
 | A control metric    | `src/controls/consts.ts`   | [CONTROLS.md](./CONTROLS.md)     |

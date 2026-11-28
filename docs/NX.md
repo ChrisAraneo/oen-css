@@ -164,8 +164,14 @@ doing the same two things, now through Nx: `check` runs `npx nx check`, and
 re-run of an unchanged commit replays the cache instead of repeating the
 work.
 
-## Nx Cloud
+## Nx Cloud and analytics
 
 `neverConnectToCloud` is `true` in `nx.json`. The cache is local and
-per-machine, and nothing about the repository is sent anywhere. Remote
-caching would need that flag removed and an account connected deliberately.
+per-machine. Remote caching would need that flag removed and an account
+connected deliberately.
+
+`analytics` sits beside it and is a separate switch, set to `false`. Nx
+writes `"analytics": true` into `nx.json` itself the first time it decides
+to ask, which turns on usage reporting without a commit of its own. The
+flag is listed explicitly so that a silent flip back shows up in
+`git diff` rather than only in what Nx reports.

@@ -39,13 +39,29 @@
       }
     ],
     "builtPackageFiles": [
-      { "fileset": "{workspaceRoot}/oen.css", "includeIgnored": true },
-      { "fileset": "{workspaceRoot}/oen.min.css", "includeIgnored": true },
-      { "fileset": "{workspaceRoot}/oen.js", "includeIgnored": true },
-      { "fileset": "{workspaceRoot}/oen.min.js", "includeIgnored": true },
-      { "fileset": "{workspaceRoot}/LICENSE-bulma", "includeIgnored": true },
+      {
+        "fileset": "{workspaceRoot}/oen.css",
+        "includeIgnored": true
+      },
+      {
+        "fileset": "{workspaceRoot}/oen.min.css",
+        "includeIgnored": true
+      },
+      {
+        "fileset": "{workspaceRoot}/oen.js",
+        "includeIgnored": true
+      },
+      {
+        "fileset": "{workspaceRoot}/oen.min.js",
+        "includeIgnored": true
+      },
+      {
+        "fileset": "{workspaceRoot}/LICENSE-bulma",
+        "includeIgnored": true
+      },
       "{workspaceRoot}/LICENSE",
       "{workspaceRoot}/THIRD_PARTY_NOTICES.md"
     ]
-  }
+  },
+  "analytics": false
 }

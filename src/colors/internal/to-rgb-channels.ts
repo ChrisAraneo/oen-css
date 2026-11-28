@@ -1,8 +1,7 @@
 import { map, parseInt } from 'lodash-es';
+import { HEX_RADIX } from './consts.ts';
 
 const HEX_CHANNEL = /[0-9a-f]{2}/gi;
-
-const HEX_RADIX = 16;
 
 const NO_CHANNELS: readonly string[] = Object.freeze([]);
 
