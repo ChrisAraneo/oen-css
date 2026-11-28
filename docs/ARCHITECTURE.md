@@ -41,6 +41,15 @@ Inside each tree the convention is the same:
 - `consts.ts` holds its constants,
 - one exported function per file, named after the file.
 
+## The workspace layer
+
+Above both trees sits an Nx workspace with a single project, `oen-css`,
+rooted at the repository root. It changes neither tree: `nx.json` names what
+tasks read, `project.json` declares the targets, and each target runs the npm
+script it is named after. The trees and the rule between them are what the
+code does; the workspace layer only describes that to a cache. See
+[NX.md](./NX.md).
+
 ## The build pipeline
 
 `node scripts/build.ts` runs five stages. The whole run takes about 300ms.

@@ -34,8 +34,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Format, typecheck, build, verify, stories
-        run: npm run check
+      # Only the task cache is restored. The project graph in .nx/workspace-data
+      # is machine-specific and a stale copy fails the run.
+      - name: Restore the Nx task cache
+        uses: actions/cache@v4
+        with:
+          path: .nx/cache
+          key: nx-check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            nx-check-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+            nx-check-${{ runner.os }}-
+
+      - name: Format, typecheck, test, build, verify, stories
+        run: npx nx check
 
   storybook:
     runs-on: ubuntu-latest
@@ -53,8 +64,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Restore the Nx task cache
+        uses: actions/cache@v4
+        with:
+          path: .nx/cache
+          key: nx-storybook-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            nx-storybook-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+            nx-storybook-${{ runner.os }}-
+
       - name: Build the static gallery
-        run: npm run storybook:build
+        run: npx nx run oen-css:storybook:build
 
       - uses: actions/upload-artifact@v4
         with:

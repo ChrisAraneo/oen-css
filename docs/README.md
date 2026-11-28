@@ -38,6 +38,7 @@ The repository has two trees, and the split between them matters:
 | [BANNER.md](./BANNER.md)                 | The attribution header, and the notices embedded in the stylesheet |
 | [LICENSES.md](./LICENSES.md)             | What ships, and the MIT obligations behind it                      |
 | [COMMANDS.md](./COMMANDS.md)             | Every npm script, and what it runs                                 |
+| [NX.md](./NX.md)                         | The Nx workspace: targets, what is cached, and why                 |
 | [VERIFICATION.md](./VERIFICATION.md)     | The 17 checks, and how to relax one deliberately                   |
 | [VERIFY_RENAMES.md](./VERIFY_RENAMES.md) | Candidate names for the `verify` module                            |
 

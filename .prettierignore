@@ -4,7 +4,9 @@
 /oen.js
 /oen.min.js
 storybook-static/
+coverage/
 node_modules/
+.nx/
 
 # Generated from the installed Bulma release by `npm run build`
 /LICENSE-bulma

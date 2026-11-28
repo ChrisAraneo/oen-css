@@ -1,0 +1,146 @@
+{
+  "$schema": "./node_modules/nx/schemas/project-schema.json",
+  "name": "oen-css",
+  "root": ".",
+  "sourceRoot": "src",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "cache": true,
+      "inputs": ["library", "tooling", "packageManifest", "buildToolchain"],
+      "outputs": [
+        "{workspaceRoot}/oen.css",
+        "{workspaceRoot}/oen.min.css",
+        "{workspaceRoot}/oen.js",
+        "{workspaceRoot}/oen.min.js",
+        "{workspaceRoot}/LICENSE-bulma",
+        "{workspaceRoot}/THIRD_PARTY_NOTICES.md"
+      ]
+    },
+    "build:watch": {
+      "cache": false,
+      "continuous": true
+    },
+    "check": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "buildToolchain",
+        {
+          "externalDependencies": [
+            "prettier",
+            "typescript",
+            "vitest",
+            "@vitest/coverage-v8"
+          ]
+        }
+      ],
+      "outputs": [
+        "{workspaceRoot}/oen.css",
+        "{workspaceRoot}/oen.min.css",
+        "{workspaceRoot}/oen.js",
+        "{workspaceRoot}/oen.min.js",
+        "{workspaceRoot}/LICENSE-bulma",
+        "{workspaceRoot}/THIRD_PARTY_NOTICES.md"
+      ]
+    },
+    "check:stories": {
+      "cache": true,
+      "inputs": ["stories", "storybookConfig", "tooling", "builtPackageFiles"],
+      "outputs": []
+    },
+    "clean": {
+      "cache": false
+    },
+    "format": {
+      "cache": false
+    },
+    "format:check": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "prettierConfig",
+        { "externalDependencies": ["prettier"] }
+      ],
+      "outputs": []
+    },
+    "prepack": {
+      "cache": false
+    },
+    "prepublishOnly": {
+      "cache": false
+    },
+    "storybook": {
+      "cache": false,
+      "continuous": true
+    },
+    "storybook:build": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "buildToolchain",
+        {
+          "externalDependencies": [
+            "storybook",
+            "@storybook/html-vite",
+            "@storybook/addon-docs",
+            "@storybook/addon-themes",
+            "vite"
+          ]
+        }
+      ],
+      "outputs": [
+        "{workspaceRoot}/storybook-static",
+        "{workspaceRoot}/oen.css",
+        "{workspaceRoot}/oen.min.css",
+        "{workspaceRoot}/oen.js",
+        "{workspaceRoot}/oen.min.js",
+        "{workspaceRoot}/LICENSE-bulma",
+        "{workspaceRoot}/THIRD_PARTY_NOTICES.md"
+      ]
+    },
+    "test": {
+      "cache": true,
+      "inputs": [
+        "library",
+        "tooling",
+        "specs",
+        "testConfig",
+        { "externalDependencies": ["vitest"] }
+      ],
+      "outputs": []
+    },
+    "test:coverage": {
+      "cache": true,
+      "inputs": [
+        "library",
+        "tooling",
+        "specs",
+        "testConfig",
+        { "externalDependencies": ["vitest", "@vitest/coverage-v8"] }
+      ],
+      "outputs": ["{workspaceRoot}/coverage"]
+    },
+    "test:watch": {
+      "cache": false,
+      "continuous": true
+    },
+    "typecheck": {
+      "cache": true,
+      "inputs": [
+        "library",
+        "tooling",
+        "specs",
+        "storybookConfig",
+        "typeConfig",
+        { "externalDependencies": ["typescript"] }
+      ],
+      "outputs": []
+    },
+    "verify": {
+      "cache": true,
+      "inputs": ["tooling", "packageManifest", "builtPackageFiles"],
+      "outputs": []
+    }
+  }
+}

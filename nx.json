@@ -1,0 +1,51 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "defaultBase": "master",
+  "cacheDirectory": ".nx/cache",
+  "neverConnectToCloud": true,
+  "namedInputs": {
+    "sharedGlobals": ["{workspaceRoot}/.gitattributes"],
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "packageManifest": ["{workspaceRoot}/package.json"],
+    "library": [
+      "{workspaceRoot}/src/**/*.ts",
+      "!{workspaceRoot}/src/**/*.spec.ts"
+    ],
+    "tooling": [
+      "{workspaceRoot}/scripts/**/*.ts",
+      "!{workspaceRoot}/scripts/**/*.spec.ts"
+    ],
+    "specs": [
+      "{workspaceRoot}/src/**/*.spec.ts",
+      "{workspaceRoot}/scripts/**/*.spec.ts"
+    ],
+    "testConfig": ["{workspaceRoot}/vitest.config.ts"],
+    "typeConfig": ["{workspaceRoot}/tsconfig.json"],
+    "prettierConfig": [
+      "{workspaceRoot}/.prettierrc.json",
+      "{workspaceRoot}/.prettierignore"
+    ],
+    "stories": ["{workspaceRoot}/stories/**/*"],
+    "storybookConfig": ["{workspaceRoot}/.storybook/**/*"],
+    "buildToolchain": [
+      {
+        "externalDependencies": [
+          "bulma",
+          "@paper-design/shaders",
+          "sass",
+          "esbuild",
+          "clean-css"
+        ]
+      }
+    ],
+    "builtPackageFiles": [
+      { "fileset": "{workspaceRoot}/oen.css", "includeIgnored": true },
+      { "fileset": "{workspaceRoot}/oen.min.css", "includeIgnored": true },
+      { "fileset": "{workspaceRoot}/oen.js", "includeIgnored": true },
+      { "fileset": "{workspaceRoot}/oen.min.js", "includeIgnored": true },
+      { "fileset": "{workspaceRoot}/LICENSE-bulma", "includeIgnored": true },
+      "{workspaceRoot}/LICENSE",
+      "{workspaceRoot}/THIRD_PARTY_NOTICES.md"
+    ]
+  }
+}

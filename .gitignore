@@ -5,9 +5,14 @@
 /oen.min.js
 /LICENSE-bulma
 /storybook-static/
+/coverage/
 
 # Dependencies
 node_modules/
+
+# Nx
+.nx/cache/
+.nx/workspace-data/
 
 # Logs and caches
 *.log
