@@ -2,6 +2,7 @@ import { map } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
 import { OEN_CONTROL_DECLARATIONS } from '../../../src/controls/consts.ts';
 import { formatButtonBorderRules } from '../../../src/controls/format-button-border-rules.ts';
+import { formatButtonLabelColorRules } from '../../../src/controls/format-button-label-color-rules.ts';
 import { formatButtonLabelRule } from '../../../src/controls/format-button-label-rule.ts';
 import { formatButtonPressRule } from '../../../src/controls/format-button-press-rule.ts';
 import { formatButtonRadiusRule } from '../../../src/controls/format-button-radius-rule.ts';
@@ -15,14 +16,14 @@ const EVERY_DECLARATION = `${map(
   formatThemeControlDeclaration,
 ).join(
   '\n',
-)}\n${formatButtonRadiusRule()}\n${formatButtonBorderRules()}\n${formatButtonShadowRules()}\n${formatButtonLabelRule()}\n${formatButtonPressRule()}`;
+)}\n${formatButtonRadiusRule()}\n${formatButtonBorderRules()}\n${formatButtonShadowRules()}\n${formatButtonLabelRule()}\n${formatButtonLabelColorRules()}\n${formatButtonPressRule()}`;
 
 const EVERY_DECLARATION_BUT_THE_PRESS = `${map(
   OEN_CONTROL_DECLARATIONS,
   formatThemeControlDeclaration,
 ).join(
   '\n',
-)}\n${formatButtonRadiusRule()}\n${formatButtonBorderRules()}\n${formatButtonShadowRules()}\n${formatButtonLabelRule()}`;
+)}\n${formatButtonRadiusRule()}\n${formatButtonBorderRules()}\n${formatButtonShadowRules()}\n${formatButtonLabelRule()}\n${formatButtonLabelColorRules()}`;
 
 const file = (text: string) => ({
   path: 'oen.css',
@@ -49,7 +50,7 @@ describe('validateThemeControls', () => {
 
     expect(result.name).toBe('controls are the configured Oen metrics');
     expect(result.detail).toBe(
-      `${OEN_CONTROL_DECLARATIONS.length} declarations and the button radius, border, shadow, label and press rules compile to their configured metrics`,
+      `${OEN_CONTROL_DECLARATIONS.length} declarations and the button radius, border, shadow, label, label color and press rules compile to their configured metrics`,
     );
   });
 

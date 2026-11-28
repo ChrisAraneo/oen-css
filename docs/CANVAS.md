@@ -465,7 +465,7 @@ explains.
 [`format-button-canvas-rules.ts`](../src/canvas/format-button-canvas-rules.ts)
 spells both, and
 [`patch-oen-button-canvas.ts`](../src/canvas/patch-oen-button-canvas.ts)
-appends them last of the five Oen button rules — see
+appends them last of the six Oen button rules — see
 [STYLESHEET.md](./STYLESHEET.md#what-it-generates).
 
 ### Where it sits in the button

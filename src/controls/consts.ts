@@ -27,6 +27,25 @@ export const OEN_BUTTON_PRESS_DEPTH: string = toControlEm(
 
 export const OEN_BUTTON_TEXT_TRANSFORM = 'uppercase';
 
+export const OEN_BUTTON_LIGHT_SCHEME_QUERY = '(prefers-color-scheme: light)';
+
+export const OEN_BUTTON_LIGHT_SCHEME_SELECTOR =
+  ':where([data-theme=light], .theme-light)';
+
+export const OEN_BUTTON_DARK_SCHEME_SELECTORS: readonly string[] =
+  Object.freeze([
+    '[data-theme=dark]',
+    '.theme-dark',
+    '[data-theme=dark] *',
+    '.theme-dark *',
+  ]);
+
+export const OEN_BUTTON_KEPT_LABEL_SELECTORS: readonly string[] = Object.freeze(
+  ['.is-inverted', '[disabled]', 'fieldset[disabled] *'],
+);
+
+export const OEN_BUTTON_LIGHT_SCHEME_LABEL_LIGHTNESS = '100%';
+
 export const OEN_BUTTON_BORDER_WIDTH = '2px';
 
 export const OEN_BUTTON_BORDER_OPACITY: number = 0.2;

@@ -88,8 +88,8 @@ drift, and the check fails with the first five offending lines:
     bulma: --bulma-radius: 0.375rem;
 ```
 
-Today it reports 720 allowed theme declarations and the five Oen button rules
-across 764,084 compared bytes.
+Today it reports 633 allowed theme declarations and the six Oen button rules
+across 763,788 compared bytes.
 A change in that number on its own is informative: the theme reaches a
 different set of declarations than before.
 
@@ -111,13 +111,14 @@ stays true or is knowingly widened, so it should appear in a diff as an
 explicit decision.
 
 A rule Bulma has no variable for is the wider case, and the button radius, the
-rim, the soft shadow, the label and the canvas layer are the five examples in
-the repository today. Each
+rim, the soft shadow, the label, the white label in the light scheme and the
+canvas layer are the six examples in the repository today. Each
 takes the same two steps, in a stronger form: the module that owns it writes
 the rule in one place and appends it to the generated source, and the check
 removes that same text before comparing. `src/controls/` does both with
 `formatButtonRadiusRule`, `formatButtonBorderRules`,
-`formatButtonShadowRules` and `formatButtonLabelRule`, and `src/canvas/` with
+`formatButtonShadowRules`, `formatButtonLabelRule` and
+`formatButtonLabelColorRules`, and `src/canvas/` with
 `formatButtonCanvasRules`, so the build and the check cannot disagree about
 what was added — see
 [CONTROLS.md](./CONTROLS.md#the-button-radius).

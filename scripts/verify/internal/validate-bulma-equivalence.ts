@@ -3,6 +3,7 @@ import { pipe } from 'remeda';
 import { toStylesheetBody } from '../../../src/banner/to-stylesheet-body.ts';
 import { patchBulmaButtonCanvas } from '../../../src/canvas/patch-bulma-button-canvas.ts';
 import { patchBulmaButtonBorder } from '../../../src/controls/patch-bulma-button-border.ts';
+import { patchBulmaButtonLabelColor } from '../../../src/controls/patch-bulma-button-label-color.ts';
 import { patchBulmaButtonLabel } from '../../../src/controls/patch-bulma-button-label.ts';
 import { patchBulmaButtonPress } from '../../../src/controls/patch-bulma-button-press.ts';
 import { patchBulmaButtonRadius } from '../../../src/controls/patch-bulma-button-radius.ts';
@@ -31,8 +32,10 @@ export const validateBulmaEquivalence = ({
           patchBulmaButtonBorder(
             patchBulmaButtonShadow(
               patchBulmaButtonLabel(
-                patchBulmaButtonPress(
-                  patchBulmaButtonCanvas(toStylesheetBody(stylesheet.text)),
+                patchBulmaButtonLabelColor(
+                  patchBulmaButtonPress(
+                    patchBulmaButtonCanvas(toStylesheetBody(stylesheet.text)),
+                  ),
                 ),
               ),
             ),

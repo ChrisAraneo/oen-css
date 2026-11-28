@@ -16,10 +16,12 @@ variables, declared in
 | `button-padding-horizontal` | `1.5714em` | 22px                     |
 
 The rest are not Bulma variables at all: Bulma has nothing to configure for a
-20px radius, a translucent rim, a colored shadow or an uppercase label, so
-each reaches the output as rules of its own — see
+20px radius, a translucent rim, a colored shadow, an uppercase label or a
+label that stays white whatever color the button is, so each reaches the
+output as rules of its own — see
 [the button radius](#the-button-radius), [the rim](#the-rim),
-[the soft shadow](#the-soft-shadow) and [the label](#the-label).
+[the soft shadow](#the-soft-shadow), [the label](#the-label) and
+[the white label](#the-white-label-in-light-mode).
 
 ## Why the button is 40px tall
 
@@ -189,7 +191,7 @@ edge of it gradates away instead of stopping.
 [`format-button-shadow-rules.ts`](../src/controls/format-button-shadow-rules.ts)
 spells it, and
 [`patch-oen-button-shadow.ts`](../src/controls/patch-oen-button-shadow.ts)
-appends it third of the five:
+appends it third of the six:
 
 ```css
 .button:where(:not(.is-ghost, .is-text)) {
@@ -234,7 +236,7 @@ Every button's label is uppercase, with `0.75px` of letter spacing.
 [`format-button-label-rule.ts`](../src/controls/format-button-label-rule.ts)
 spells it, and
 [`patch-oen-button-label.ts`](../src/controls/patch-oen-button-label.ts)
-appends it fourth of the five:
+appends it fourth of the six:
 
 ```css
 .button {
@@ -265,6 +267,81 @@ tracking is added between every pair. A default button goes from 78px to 86px,
 a small one from 67px to 74px, a large one from 100px to 109px. Anything
 sizing a button in `ch` or holding a row of them in a fixed width will feel
 that.
+
+## The white label in light mode
+
+In the light scheme a button in one of the six theme colors carries a white
+label, whatever its color:
+
+```css
+@media (prefers-color-scheme: light) {
+  .button:is(.is-primary, …):not(:where(.is-inverted, [disabled], …)) {
+    --oen-button-color-l: 100%;
+  }
+}
+:where([data-theme='light'], .theme-light) .button:is(.is-primary, …)… {
+  --oen-button-color-l: 100%;
+}
+```
+
+[`format-button-label-color-rules.ts`](../src/controls/format-button-label-color-rules.ts)
+spells both, and
+[`patch-oen-button-label-color.ts`](../src/controls/patch-oen-button-label-color.ts)
+appends them fifth of the six. The six selectors are read from
+`OEN_THEME_COLORS`, so a color added to the palette is covered without
+touching this file.
+
+Bulma builds a button's label as
+`hsl(var(--oen-button-h), var(--oen-button-s), var(--oen-button-color-l))` —
+the hue and the saturation are the button's own, and only the lightness
+decides how the text reads. At `100%` any hue is white, so one declaration
+replaces what Bulma picks per color, which is `--oen-<name>-invert-l`: dark
+on `primary`, `info`, `success` and `warning`, already white on `link` and
+`danger`. That split is what the rule removes.
+
+### What it costs
+
+Contrast. Bulma picks the invert per color precisely to keep the label
+readable, and overriding it gives that up. Measured against the mean of the
+painted canvas, the four that change go from 5.05–5.76:1 to 2.45–3.89:1,
+which is below the 4.5:1 WCAG AA asks for 14px text. It is a deliberate
+look, not an oversight: deleting
+`patchOenButtonLabelColor` from
+[`to-oen-stylesheet-source.ts`](../src/stylesheet/to-oen-stylesheet-source.ts)
+restores Bulma's own choice.
+
+### Which buttons keep their own label
+
+`OEN_BUTTON_KEPT_LABEL_SELECTORS` names the three that opt out, and
+specificity handles the rest:
+
+- `.is-inverted` swaps the two lightnesses, so a white label lightness would
+  paint a white _background_ and leave the text in the button's own color;
+- `[disabled]` fades the whole button to `0.5` opacity, which pales the
+  surface toward the page while a white label stays white;
+- `.is-light`, `.is-dark`, `.is-soft` and `.is-bold` need no exclusion: each
+  sets `--oen-button-color-l` from a three-class selector, which outranks the
+  two classes this rule carries;
+- `.is-outlined`, `.is-ghost` and `.is-text` set `color` outright rather than
+  through the variable, so the rule cannot reach them.
+
+The exclusions sit inside `:where()`, which contributes nothing to
+specificity. Without it the rule would weigh three classes and start winning
+against the variants above.
+
+### How the light scheme is matched
+
+Bulma carries its scheme in four places: the `:root` defaults, the two
+`prefers-color-scheme` queries, and the `[data-theme]` / `.theme-*` pair. The
+first rule above matches the implicit case and excludes any dark subtree
+inside it; the second matches a page or a region put into the light theme
+explicitly, whatever the browser prefers.
+
+One case is deliberately not covered: a `.theme-light` region nested inside a
+`.theme-dark` one keeps dark-scheme labels, because the exclusion is written
+as an ancestor test rather than as the nearest-wins inheritance Bulma's custom
+properties get for free. A page that nests opposite themes that way is the
+only place the two disagree.
 
 ## The pressed label
 
@@ -336,8 +413,8 @@ turns each into the declaration the compiled CSS has to contain:
 ```
 
 The check `controls are the configured Oen metrics` asserts those three, the
-radius rule, both border rules, the shadow rule, the label rule and the press
-rule, and fails with whichever it could not find.
+radius rule, both border rules, the shadow rule, the label rule, both label
+color rules and the press rule, and fails with whichever it could not find.
 The three properties are part of the allowlist of the equivalence check, which
 would otherwise read them as drift from Bulma.
 
@@ -346,7 +423,8 @@ lines to compare them against.
 [`patch-bulma-button-radius.ts`](../src/controls/patch-bulma-button-radius.ts),
 [`patch-bulma-button-border.ts`](../src/controls/patch-bulma-button-border.ts),
 [`patch-bulma-button-shadow.ts`](../src/controls/patch-bulma-button-shadow.ts),
-[`patch-bulma-button-label.ts`](../src/controls/patch-bulma-button-label.ts)
+[`patch-bulma-button-label.ts`](../src/controls/patch-bulma-button-label.ts),
+[`patch-bulma-button-label-color.ts`](../src/controls/patch-bulma-button-label-color.ts)
 and
 [`patch-bulma-button-press.ts`](../src/controls/patch-bulma-button-press.ts)
 remove them from the end of our stylesheet before the comparison, the way
@@ -354,15 +432,16 @@ remove them from the end of our stylesheet before the comparison, the way
 [VERIFICATION.md](./VERIFICATION.md#the-equivalence-check). Each direction
 reads the same text from `formatButtonRadiusRule`,
 `formatButtonBorderRules`, `formatButtonShadowRules`,
-`formatButtonLabelRule` and `formatButtonPressRule`, so they cannot drift
-apart.
+`formatButtonLabelRule`, `formatButtonLabelColorRules` and
+`formatButtonPressRule`, so they cannot drift apart.
 
-The canvas layer is appended after all five and removed before all five by
+The canvas layer is appended after all six and removed before all six by
 [`patch-bulma-button-canvas.ts`](../src/canvas/patch-bulma-button-canvas.ts) —
 see [CANVAS.md](./CANVAS.md).
 
-They come off in reverse append order — canvas, press, label, shadow, border,
-radius — because each removal is anchored to the end of the file. All of them
+They come off in reverse append order — canvas, press, label color, label,
+shadow, border, radius — because each removal is anchored to the end of the
+file. All of them
 come off before `patchBulmaNamespace` runs, because the border and shadow
 rules both name `--oen-*` properties, and the namespace mapping would rename
 them out from under the removal.
@@ -393,5 +472,8 @@ and every constant behind it lives in
 
 `OEN_BUTTON_SHADOW_LAYERS` and `OEN_BUTTON_SHADOW_LIGHTNESS` are the shadow,
 and `OEN_BUTTON_LETTER_SPACING` with `OEN_BUTTON_TEXT_TRANSFORM` the label.
+`OEN_BUTTON_LIGHT_SCHEME_LABEL_LIGHTNESS` is how light the label goes in the
+light scheme, and `OEN_BUTTON_KEPT_LABEL_SELECTORS` which buttons keep
+Bulma's own choice instead.
 Change any of them and the rule, the expected declaration and the removal all
 follow from the one constant.
