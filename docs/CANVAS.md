@@ -99,17 +99,18 @@ change the pixel size costs nothing and clears no drawing.
 ## What it paints
 
 Each frame, every canvas is painted with two layers, and a button that is
-held gets a third:
+held gets two more:
 
 | Layer      | What it is                                                       |
 | ---------- | ---------------------------------------------------------------- |
 | **bottom** | the liquid metal shader, shared by every button on the page      |
 | **middle** | a mix of gradients in the button's own color, partly transparent |
-| **top**    | the pressed shading, painted only while a press is on the canvas |
+| **press**  | the pressed shading, painted only while a press is on the canvas |
+| **shadow** | the button's own soft shadow, cast inward while it is pressed    |
 
 The middle layer is what makes a button look like itself; the metal shows
-through it and is what makes it move. The top layer is the only one a button
-pays for some of the time rather than all of it. None of the three is in the
+through it and is what makes it move. The last two are the only ones a button
+pays for some of the time rather than all of it. None of the four is in the
 stylesheet.
 
 ### The liquid metal layer
@@ -199,18 +200,30 @@ more pass after the blit. The press is a number rather than a flag, so the
 pass eases in and out instead of appearing whole; [the press
 animates](#the-press-animates) covers that part.
 
-That pass is `OEN_BUTTON_PRESS_BANDS`: a list of linear gradients, each one
-running from one edge of the canvas inward and fading out over
-`OEN_BUTTON_PRESS_RAMP`. Four of the seven are the walls of the recess casting
-onto its floor — two from the top, where the shadow is deepest, and one from
-each side. The last two are the bottom: a shallow shade, and over it the light
-the floor catches, which is the band that makes the surface read as sunk
-rather than as merely darker.
+That pass is `OEN_BUTTON_PRESS_BANDS`: seven shadows cast inward from the
+button's own edge. Four of them are the walls of the recess casting onto its
+floor — two from the top, where the shadow is deepest, and one from each
+side. The last two are the bottom: a shallow shade, and over it the light the
+floor catches, which is the band that makes the surface read as sunk rather
+than as merely darker.
 
-Each band carries a `side`, a `depth`, a `lightnessShift` and an `alpha`.
-`toButtonPressLine` turns the side and the depth into the gradient's two
-points, measuring the depth from the **shorter** side of the canvas, so a band
-is as thick on a fullwidth button as on a small one.
+Each band carries a `side`, a `depth`, a `lightnessShift` and an `alpha`,
+and `toButtonPressCast` turns the first two into a cast. The depth is
+measured from the **shorter** side of the canvas, so a band reaches as far
+into a fullwidth button as into a small one. The reach then becomes an
+offset, `OEN_BUTTON_PRESS_CAST_OFFSET` of it, pointing away from the band's
+own side, and a blur, `OEN_BUTTON_PRESS_CAST_BLUR` of it. Those two shares
+put the band at full strength against the edge and at nothing by the depth it
+was given, which is the falloff the gradient it replaced was drawn with.
+
+The bands were linear gradients until they were casts, and the corners are
+why they changed. A gradient from the top edge shades every column the same,
+so where the button curves away the shading stops in a straight line and the
+rounded corner is left pale; clipping cannot bend it, because the clip only
+removes what the gradient already drew in the wrong place. A cast is a
+shadow of the button's own shape, so it follows the corner by construction —
+see [the shadow moves inside](#the-shadow-moves-inside) for the one mechanism
+both passes now use.
 
 `lightnessShift` is a share of the distance to black or to white, not a flat
 number of lightness points. A flat `-50` crushes a dark button's shadow to
@@ -223,11 +236,14 @@ The pass is drawn into the button's own canvas rather than into the shared
 source, in the canvas's own pixel space. That is the point of it: a band
 drawn into the 256x128 source would be stretched with it, and a 400px button
 would wear a side band four times the thickness of a small button's. The
-bands cost a group nothing, and a pressed button pays for seven `fillRect`s
-in each frame that carries a press.
+bands cost a group nothing, and a pressed button pays for ten blurred fills
+in each frame that carries a press: these seven, and the three of
+[the shadow](#the-shadow-moves-inside).
 
-The canvas carries the button's `border-radius`, so the bands are clipped to
-the pill without being told its shape.
+A cast reaches around the whole shape and not only the side it leans toward,
+so each band leaves a thin rim on the other three edges as well. That is what
+an inset shadow does, and the seven together read as one recess rather than
+as four walls.
 
 ### The press animates
 
@@ -296,6 +312,85 @@ Reduced motion is the one case that keeps the old behavior:
 when `(prefers-reduced-motion: reduce)` is set, which is enough for one frame
 to finish either direction, so the shading snaps on and off exactly as it did
 before it animated.
+
+### The shadow moves inside
+
+A button at rest carries the soft shadow the stylesheet gives it: three
+shadows in the button's own color, stacked at widening blurs, cast outside
+the button where the canvas cannot reach — see [the soft
+shadow](./CONTROLS.md#the-soft-shadow). Pressing the button moves that shadow
+onto the canvas.
+
+The stylesheet takes it off the outside. Every layer's alpha is
+`calc(<alpha> * (1 - var(--oen-button-press)))`, so the number that sinks the
+label fades the outer shadow with it, and a button held all the way down
+throws none.
+
+`drawButtonShadow` paints it back on the inside. It reads the same
+`OEN_BUTTON_SHADOW_LAYERS` the stylesheet compiles — the same offsets, the
+same blurs, the same alphas, and the same color at
+`OEN_BUTTON_SHADOW_LIGHTNESS` — and casts each layer inward from the canvas
+edge instead of outward from the button. The constants sit in
+[`consts.ts`](../src/canvas/consts.ts) and both sides read them there,
+because the runtime may not import the controls module.
+
+Casting inward is one fill per cast, and `drawButtonCast` is the one
+function that draws them — for these three layers and for [the press
+bands](#the-pressed-layer) alike. A cast is an offset, a blur, a color and an
+alpha: `toButtonShadowCast` builds one from a shadow layer, the scale and
+the press, and `toButtonPressCast` builds one from a band. `toButtonShadowFrame` returns a
+rectangle that surrounds the canvas by the cast's blur plus its offset, and
+`drawButtonShadowFrame` fills the ring between that rectangle and the
+button's own shape with the `evenodd` rule. The fill lands outside that shape
+and is never seen; what lands inside is its shadow, blurred across the edge by
+`shadowBlur` and pushed down by `shadowOffsetY`. The margin is the blur plus
+the offset exactly, which is wide enough that the outer edge of the ring casts
+nothing back into the canvas.
+
+The hole in that ring is the button's shape and not the canvas rectangle.
+`drawButtonShadowHole` starts a corner's radius along the top edge and walks
+`OEN_BUTTON_SHADOW_CORNERS` with one `arcTo` per corner, so the ring's inner
+edge is the rounded rectangle the button is, and the shadow it casts bends
+around the corner instead of running past it. Clipping alone cannot do that:
+a cast from the rectangle lays its corner shadow where the button has no edge
+at all, and the clip then cuts the curve out of the result, which leaves the
+corners shaded unevenly. `arcTo` draws the corners rather than `roundRect`,
+which browsers only grew in 2023 and which would throw inside the frame loop
+on anything older — and a throw there takes the next
+`requestAnimationFrame` with it. The ring now covers the four corners of the
+canvas bitmap as well, and the canvas clips those pixels away with the same
+radius the hole is drawn with.
+
+The radius comes from the button, the way the color does.
+`readButtonCanvasRadius` reads the host's computed `border-top-left-radius`,
+`toButtonCanvasRadius` parses the length out of it, and
+`toButtonShadowRadius` scales it to device pixels and clamps it to half the
+shorter side — so `20px`, `9999px` and `.is-rounded` each settle on the
+shape the button actually has. A percentage is the one value the parse does
+not resolve; it becomes the client width, which the same clamp turns into the
+roundest shape the canvas allows. The read is skipped at rest:
+`findButtonCanvasPaints` passes `OEN_BUTTON_SHADOW_NO_RADIUS` until a press
+is on the canvas, so a page nobody is touching pays for no second computed
+style. The radius joins the palette, the offset and the press in the group
+key, so two buttons share a group only when they share a shape too.
+
+The offsets and the blurs are CSS pixels, and the canvas draws in device
+pixels. `readButtonCanvasScale` divides the backing store by the element's
+client width, and `toButtonShadowLayer` multiplies both lengths by that
+scale, so a `2x` canvas blurs over twice as many pixels and the shadow reads
+the same size on the screen.
+
+`toButtonShadowAlpha` multiplies each layer's alpha by the same
+`toButtonPressStrength` the bands use, so the shadow arrives inside on the
+curve it leaves the outside on. `clearButtonShadow` puts the context's shadow
+back to none at the end of each pass, because the next frame opens with a
+`drawImage` and a canvas shadow would apply to that too.
+
+A button the runtime never reaches keeps the whole outer shadow.
+`writeButtonPressStrength` writes `--oen-button-press` only onto a host whose
+canvas it found, so an `<input type="submit">` is pressed with the shadow the
+stylesheet gives it, and so is every button on a page that never loaded
+`oen.js`.
 
 ### The color comes from the button, every frame
 

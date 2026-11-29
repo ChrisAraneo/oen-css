@@ -17,16 +17,22 @@ const PRESSED = 1;
 
 const HALF_PRESSED = 0.5;
 
+const NO_RADIUS = 0;
+
+const PILL_RADIUS = 20;
+
 const toPaint = (
   name: string,
   palette: ButtonCanvasPaint['palette'],
   offset: number,
   press: number = RELEASED,
+  radius: number = NO_RADIUS,
 ): ButtonCanvasPaint => ({
   canvas: { id: name } as unknown as HTMLCanvasElement,
   palette,
   offset,
   press,
+  radius,
 });
 
 describe('toButtonCanvasGroups', () => {
@@ -45,6 +51,7 @@ describe('toButtonCanvasGroups', () => {
         palette: BLUE,
         offset: FIRST_OFFSET,
         press: RELEASED,
+        radius: NO_RADIUS,
         canvases: [{ id: 'a' }, { id: 'b' }],
       },
     ]);
@@ -145,6 +152,26 @@ describe('toButtonCanvasGroups', () => {
     ).toBe(2);
   });
 
+  it('should return one group for each radius when the paints share a palette, an offset and a press', () => {
+    expect(
+      size(
+        toButtonCanvasGroups([
+          toPaint('a', BLUE, FIRST_OFFSET, PRESSED, PILL_RADIUS),
+          toPaint('b', BLUE, FIRST_OFFSET, PRESSED, NO_RADIUS),
+        ]),
+      ),
+    ).toBe(2);
+  });
+
+  it('should return the radius its canvases carry when a group is returned', () => {
+    expect(
+      toButtonCanvasGroups([
+        toPaint('a', BLUE, FIRST_OFFSET, PRESSED, PILL_RADIUS),
+        toPaint('b', BLUE, FIRST_OFFSET, PRESSED, NO_RADIUS),
+      ])[0]?.radius,
+    ).toBe(PILL_RADIUS);
+  });
+
   it('should return a group without a palette when a paint has no palette', () => {
     expect(
       toButtonCanvasGroups([
@@ -155,6 +182,7 @@ describe('toButtonCanvasGroups', () => {
       palette: undefined,
       offset: FIRST_OFFSET,
       press: RELEASED,
+      radius: NO_RADIUS,
       canvases: [{ id: 'a' }],
     });
   });

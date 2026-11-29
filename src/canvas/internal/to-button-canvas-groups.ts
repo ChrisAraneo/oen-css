@@ -7,7 +7,8 @@ const toKey = ({
   palette,
   offset,
   press,
-}: ButtonCanvasPaint): ButtonCanvasKey => ({ palette, offset, press });
+  radius,
+}: ButtonCanvasPaint): ButtonCanvasKey => ({ palette, offset, press, radius });
 
 const toGroup = (
   paints: readonly ButtonCanvasPaint[],
@@ -16,6 +17,7 @@ const toGroup = (
   palette: key.palette,
   offset: key.offset,
   press: key.press,
+  radius: key.radius,
   canvases: map(
     filter(paints, (paint) => isEqual(toKey(paint), key)),
     ({ canvas }) => canvas,

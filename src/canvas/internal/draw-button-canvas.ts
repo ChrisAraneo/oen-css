@@ -9,7 +9,10 @@ import {
 } from '../consts.ts';
 import type { ButtonPalette } from '../types/button-palette.ts';
 import { drawButtonPress } from './draw-button-press.ts';
+import { drawButtonShadow } from './draw-button-shadow.ts';
 import { getButtonCanvasContext } from './get-button-canvas-context.ts';
+import { readButtonCanvasScale } from './read-button-canvas-scale.ts';
+import { toButtonShadowShape } from './to-button-shadow-shape.ts';
 
 const { nullish } = P;
 
@@ -18,6 +21,7 @@ export const drawButtonCanvas = (
   source: HTMLCanvasElement,
   palette: ButtonPalette,
   press: number,
+  radius: number,
 ): HTMLCanvasElement =>
   match(getButtonCanvasContext(canvas))
     .with(nullish, () => canvas)
@@ -50,7 +54,23 @@ export const drawButtonCanvas = (
         () =>
           match(press)
             .with(P.number.gt(OEN_BUTTON_PRESS_NO_PROGRESS), () =>
-              drawButtonPress(canvas, palette, press),
+              pipe(readButtonCanvasScale(canvas), (scale) =>
+                pipe(
+                  toButtonShadowShape(
+                    { width: canvas.width, height: canvas.height },
+                    radius,
+                    scale,
+                  ),
+                  (shape) =>
+                    drawButtonShadow(
+                      drawButtonPress(canvas, palette, press, shape),
+                      palette,
+                      press,
+                      shape,
+                      scale,
+                    ),
+                ),
+              ),
             )
             .otherwise(() => canvas),
       ),

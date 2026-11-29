@@ -3,6 +3,8 @@ import type { ButtonGradientLayer } from './types/button-gradient-layer.ts';
 import type { ButtonGradientRampStop } from './types/button-gradient-ramp-stop.ts';
 import type { ButtonGradientStop } from './types/button-gradient-stop.ts';
 import type { ButtonPressBand } from './types/button-press-band.ts';
+import type { ButtonShadowCorner } from './types/button-shadow-corner.ts';
+import type { ButtonShadowLayer } from './types/button-shadow-layer.ts';
 
 export const OEN_BUTTON_CANVAS_CLASS = 'oen-button-canvas';
 
@@ -196,13 +198,37 @@ export const OEN_BUTTON_PRESS_BANDS: readonly ButtonPressBand[] = Object.freeze(
   ],
 );
 
-export const OEN_BUTTON_PRESS_RAMP: readonly ButtonGradientRampStop[] =
+export const OEN_BUTTON_PRESS_CAST_OFFSET: number = 0.35;
+
+export const OEN_BUTTON_PRESS_CAST_BLUR: number = 0.6;
+
+export const OEN_BUTTON_SHADOW_LIGHTNESS = 45;
+
+export const OEN_BUTTON_SHADOW_FILL_RULE = 'evenodd';
+
+export const OEN_BUTTON_SHADOW_FRAME_SIDES = 2;
+
+export const OEN_BUTTON_SHADOW_NO_COLOR = 'transparent';
+
+export const OEN_BUTTON_SHADOW_NO_BLUR = 0;
+
+export const OEN_BUTTON_SHADOW_NO_OFFSET = 0;
+
+export const OEN_BUTTON_SHADOW_NO_RADIUS = 0;
+
+export const OEN_BUTTON_SHADOW_CORNERS: readonly ButtonShadowCorner[] =
   Object.freeze([
-    { position: 0, alpha: 1 },
-    { position: 0.2, alpha: 0.62 },
-    { position: 0.45, alpha: 0.3 },
-    { position: 0.7, alpha: 0.1 },
-    { position: 1, alpha: 0 },
+    { cornerLeft: 1, cornerTop: 0, endLeft: 1, endTop: 1 },
+    { cornerLeft: 1, cornerTop: 1, endLeft: 0, endTop: 1 },
+    { cornerLeft: 0, cornerTop: 1, endLeft: 0, endTop: 0 },
+    { cornerLeft: 0, cornerTop: 0, endLeft: 1, endTop: 0 },
+  ]);
+
+export const OEN_BUTTON_SHADOW_LAYERS: readonly ButtonShadowLayer[] =
+  Object.freeze([
+    { offsetTop: 0, blur: 8, alpha: 0.08 },
+    { offsetTop: 2, blur: 10, alpha: 0.08 },
+    { offsetTop: 8, blur: 24, alpha: 0.06 },
   ]);
 
 export const OEN_BUTTON_PALETTE_DECIMAL_PLACES = 2;

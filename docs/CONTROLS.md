@@ -186,8 +186,10 @@ once, and still on the button itself.
 ## The soft shadow
 
 Every button but the ghost and the text one casts a soft shadow in its own
-color: three shadows stacked at widening blurs and falling opacity, so the
-edge of it gradates away instead of stopping.
+color: three shadows stacked at widening blurs and falling alpha, so the
+edge of it gradates away instead of stopping. Pressing the button fades the
+shadow out and the canvas casts it inside instead — see
+[the shadow moves inside](./CANVAS.md#the-shadow-moves-inside).
 [`format-button-shadow-rules.ts`](../src/controls/format-button-shadow-rules.ts)
 spells it, and
 [`patch-oen-button-shadow.ts`](../src/controls/patch-oen-button-shadow.ts)
@@ -196,9 +198,27 @@ appends it third of the six:
 ```css
 .button:where(:not(.is-ghost, .is-text)) {
   box-shadow:
-    0 0 8px hsla(var(--oen-button-h), var(--oen-button-s), 45%, 0.08),
-    0 2px 10px hsla(var(--oen-button-h), var(--oen-button-s), 45%, 0.08),
-    0 8px 24px hsla(var(--oen-button-h), var(--oen-button-s), 45%, 0.06);
+    0 0 8px
+      hsla(
+        var(--oen-button-h),
+        var(--oen-button-s),
+        45%,
+        calc(0.08 * (1 - var(--oen-button-press)))
+      ),
+    0 2px 10px
+      hsla(
+        var(--oen-button-h),
+        var(--oen-button-s),
+        45%,
+        calc(0.08 * (1 - var(--oen-button-press)))
+      ),
+    0 8px 24px
+      hsla(
+        var(--oen-button-h),
+        var(--oen-button-s),
+        45%,
+        calc(0.06 * (1 - var(--oen-button-press)))
+      );
 }
 ```
 
@@ -210,6 +230,13 @@ outside the button, where a child cannot reach: the canvas layer needs
 Stacking shadows is what is left, and it is enough — `OEN_BUTTON_SHADOW_LAYERS`
 is a halo with no offset, a short drop, and a long faint one, and the three
 falloffs sum to a smooth gradient.
+
+The three layers live in
+[`src/canvas/consts.ts`](../src/canvas/consts.ts) rather than in this
+module's own `consts.ts`, because the runtime paints the same three on the
+canvas and may not import a file that pulls lodash into the browser bundle.
+`formatShadowLayer` compiles the `box-shadow` from those numbers, and
+`toShadowLength` writes the bare `0` where a length is zero.
 
 The color is `hsla()` on `--oen-button-h` and `--oen-button-s` at a fixed
 `OEN_BUTTON_SHADOW_LIGHTNESS`, so a primary button throws green, a danger one
@@ -226,9 +253,16 @@ other contest: `.button:focus-visible` keeps the focus ring, `[disabled]`
 keeps `--oen-button-disabled-shadow`, and `.button.is-ghost` keeps its
 `none`.
 
-One thing Bulma does and this does not: Bulma drops the shadow on `:active` by
-zeroing `--oen-button-outer-shadow-a`. That variable feeds the declaration
-this rule replaces, so a pressed button keeps its shadow.
+Bulma drops the shadow on `:active` by zeroing
+`--oen-button-outer-shadow-a`. That variable feeds the declaration this rule
+replaces, so the drop is this rule's own: every layer's alpha is
+`calc(<alpha> * (1 - var(--oen-button-press)))`, and
+`--oen-button-press` is the press the runtime writes on the host. A button
+held all the way down throws no outer shadow, and the canvas carries it
+instead. The rule itself holds the number `0` through
+`--oen-button-press`, so a button the runtime never touched — an
+`<input type="submit">`, or any button on a page without `oen.js` — keeps
+the whole shadow.
 
 ## The label
 
@@ -465,13 +499,13 @@ rule.
 width is the button's own, not `--oen-control-border-width`, so the input and
 the select keep Bulma's 1px.
 
-The moving gradient is not in this file at all: it is drawn on the canvas,
-and every constant behind it lives in
+The moving gradient and the shadow are not in this file at all: the gradient
+is drawn on the canvas, the shadow is drawn on both sides of the button, and
+every constant behind the two lives in
 [`src/canvas/consts.ts`](../src/canvas/consts.ts) — see
 [CANVAS.md](./CANVAS.md#tuning-what-it-paints).
 
-`OEN_BUTTON_SHADOW_LAYERS` and `OEN_BUTTON_SHADOW_LIGHTNESS` are the shadow,
-and `OEN_BUTTON_LETTER_SPACING` with `OEN_BUTTON_TEXT_TRANSFORM` the label.
+`OEN_BUTTON_LETTER_SPACING` with `OEN_BUTTON_TEXT_TRANSFORM` are the label.
 `OEN_BUTTON_LIGHT_SCHEME_LABEL_LIGHTNESS` is how light the label goes in the
 light scheme, and `OEN_BUTTON_KEPT_LABEL_SELECTORS` which buttons keep
 Bulma's own choice instead.

@@ -1,6 +1,6 @@
 import { size } from 'lodash-es';
 import { describe, expect, it } from 'vitest';
-import { OEN_BUTTON_SHADOW_LAYERS } from './consts.ts';
+import { OEN_BUTTON_SHADOW_LAYERS } from '../canvas/consts.ts';
 import { formatButtonShadowRules } from './format-button-shadow-rules.ts';
 
 describe('formatButtonShadowRules', () => {
@@ -36,6 +36,12 @@ describe('formatButtonShadowRules', () => {
 
   it('should return no inset shadow when the rules are formatted', () => {
     expect(formatButtonShadowRules()).not.toContain('inset');
+  });
+
+  it('should return an alpha that falls with the press when the rules are formatted', () => {
+    expect(
+      size(formatButtonShadowRules().split('(1 - var(--oen-button-press))')),
+    ).toBe(size(OEN_BUTTON_SHADOW_LAYERS) + 1);
   });
 
   it('should return a rule that ends with the closing brace when the rules are formatted', () => {
